@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GATE 2027 — Mock Test Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --navy:#0a1628; --navy2:#112040; --blue:#1a56db; --blue2:#e8f0fe;
+  --green:#059669; --green2:#d1fae5; --red:#dc2626; --red2:#fee2e2;
+  --purple:#7c3aed; --purple2:#ede9fe; --amber:#f59e0b; --amber2:#fffbeb;
+  --orange:#ea580c; --gray:#6b7280; --border:#e5e7eb;
+  --bg:#f3f4f6; --white:#fff; --text:#111827; --text2:#374151; --text3:#6b7280;
+  --sh:0 1px 3px rgba(0,0,0,.1); --shm:0 4px 6px rgba(0,0,0,.07); --shl:0 10px 25px rgba(0,0,0,.1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.hidden{display:none!important}
+button{cursor:pointer;font-family:inherit}
+input,select,textarea{font-family:inherit}
+
+/* ── SHARED ── */
+.screen{min-height:100vh}
+.topbar{background:var(--navy);color:#fff;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.tb-icon{width:36px;height:36px;background:var(--amber);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--navy);font-family:'IBM Plex Mono',monospace}
+.tb-title{font-size:15px;font-weight:600}
+.tb-sub{font-size:11px;color:#94a3b8}
+.btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:500;border:none;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#1649c0}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:#047857}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#b91c1c}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text2)}.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn-amber{background:var(--amber);color:var(--navy);font-weight:700}.btn-amber:hover{background:#d97706}
+.card{background:#fff;border-radius:12px;border:1px solid var(--border);padding:24px;box-shadow:var(--sh)}
+.badge{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-green{background:var(--green2);color:var(--green)}
+.badge-red{background:var(--red2);color:var(--red)}
+.badge-blue{background:var(--blue2);color:var(--blue)}
+.badge-purple{background:var(--purple2);color:var(--purple)}
+.badge-amber{background:var(--amber2);color:var(--orange)}
+.badge-gray{background:#f3f4f6;color:var(--gray)}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:500;color:var(--text2);margin-bottom:5px}
+.form-input{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;color:var(--text);background:#fff;transition:border-color .2s}
+.form-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;z-index:999;box-shadow:var(--shl);transition:all .3s;max-width:320px}
+.toast.success{background:var(--green)}.toast.error{background:var(--red)}
+.loading-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center}
+.loading-box{background:#fff;border-radius:16px;padding:32px 40px;text-align:center}
+.spinner{width:40px;height:40px;border:4px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── LOGIN ── */
+#loginScreen{background:linear-gradient(135deg,var(--navy) 0%,#1e3a5f 60%,var(--navy2) 100%);display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{background:#fff;border-radius:20px;width:100%;max-width:420px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.35)}
+.login-head{background:var(--navy);padding:32px;text-align:center}
+.login-logo{width:56px;height:56px;background:var(--amber);border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:var(--navy);font-family:'IBM Plex Mono',monospace;margin:0 auto 14px}
+.login-head h1{color:#fff;font-size:20px;font-weight:600}
+.login-head p{color:#94a3b8;font-size:12px;margin-top:4px}
+.login-band{background:linear-gradient(90deg,var(--blue),var(--purple));color:#fff;font-size:11px;font-weight:500;text-align:center;padding:8px;letter-spacing:.8px;text-transform:uppercase}
+.login-body{padding:28px}
+.code-inputs{display:flex;gap:10px;justify-content:center;margin:16px 0}
+.code-input{width:56px;height:56px;border:2px solid var(--border);border-radius:10px;text-align:center;font-size:22px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--navy);transition:all .2s}
+.code-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.15)}
+.code-input.filled{border-color:var(--blue);background:var(--blue2)}
+.admin-toggle{text-align:center;margin-top:14px;font-size:12px;color:var(--text3)}
+.admin-toggle a{color:var(--blue);cursor:pointer;text-decoration:none}
+
+/* ── DASHBOARD ── */
+#dashScreen{background:var(--bg)}
+.dash-body{max-width:1000px;margin:0 auto;padding:28px 24px 60px}
+.dash-welcome{background:linear-gradient(135deg,var(--navy),#1e3a5f);border-radius:16px;padding:28px;color:#fff;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.dw-left h2{font-size:22px;font-weight:600;margin-bottom:4px}
+.dw-left p{color:#94a3b8;font-size:13px}
+.dw-stats{display:flex;gap:16px;flex-wrap:wrap}
+.dw-stat{background:rgba(255,255,255,.1);border-radius:10px;padding:12px 16px;text-align:center;min-width:80px}
+.dw-stat .dsv{font-size:22px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+.dw-stat .dsl{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.section-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.tests-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:28px}
+.test-card{background:#fff;border-radius:12px;border:1px solid var(--border);padding:20px;box-shadow:var(--sh);cursor:pointer;transition:all .2s;position:relative}
+.test-card:hover{border-color:var(--blue);box-shadow:var(--shm);transform:translateY(-2px)}
+.test-card.locked{opacity:.7;cursor:not-allowed}
+.test-card.locked:hover{transform:none;border-color:var(--border)}
+.tc-type{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.tc-name{font-size:15px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.tc-meta{font-size:12px;color:var(--text3);display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.tc-footer{display:flex;align-items:center;justify-content:space-between}
+.tc-lock{position:absolute;top:14px;right:14px;font-size:18px}
+.progress-card{background:#fff;border-radius:12px;border:1px solid var(--border);padding:20px;margin-bottom:24px}
+.progress-card h3{font-size:14px;font-weight:600;margin-bottom:16px;color:var(--navy)}
+.prog-table{width:100%;border-collapse:collapse;font-size:13px}
+.prog-table th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;font-weight:600}
+.prog-table td{padding:10px;border-bottom:1px solid var(--border)}
+.prog-table tr:last-child td{border-bottom:none}
+.rank-badge{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.rank-1{background:var(--amber);color:var(--navy)}.rank-2{background:#e5e7eb;color:var(--navy)}.rank-3{background:#fcd34d;color:var(--navy)}.rank-n{background:#f3f4f6;color:var(--gray)}
+
+/* ── EXAM ── */
+#examScreen{display:flex;flex-direction:column;min-height:100vh;background:#f0f2f5}
+.exam-top{background:var(--navy);color:#fff;padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-shrink:0}
+.et-info{display:flex;flex-direction:column}
+.et-name{font-size:13px;font-weight:600}
+.et-cand{font-size:11px;color:#94a3b8}
+.timer-wrap{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 14px;display:flex;flex-direction:column;align-items:center}
+.timer-lbl{font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+.timer-val{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:500;min-width:72px;text-align:center}
+.timer-val.warn{color:#fbbf24}.timer-val.danger{color:#f87171;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.exam-body{display:flex;flex:1;overflow:hidden}
+.q-panel{flex:1;padding:24px;overflow-y:auto;min-width:0}
+.q-section-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.q-section-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+.q-card{background:#fff;border-radius:12px;border:1px solid var(--border);padding:24px;box-shadow:var(--sh)}
+.q-meta-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.q-num-pill{background:var(--navy);color:#fff;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px}
+.q-marks-info{font-size:12px;color:var(--text3);display:flex;gap:12px}
+.pos{color:var(--green);font-weight:600}.neg{color:var(--red);font-weight:600}
+.q-txt{font-size:15px;line-height:1.75;color:var(--text);margin-bottom:22px}
+.opts-list{display:flex;flex-direction:column;gap:9px}
+.opt-btn{width:100%;text-align:left;padding:12px 15px;border:1.5px solid var(--border);border-radius:8px;background:#fff;font-size:14px;color:var(--text);display:flex;align-items:flex-start;gap:11px;transition:all .15s;line-height:1.5}
+.opt-btn:hover{border-color:#93c5fd;background:#f0f7ff}
+.opt-btn.sel{border-color:var(--blue);background:var(--blue2)}
+.opt-btn.sel .opt-lbl{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opt-lbl{width:26px;height:26px;border-radius:6px;background:#f3f4f6;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;transition:all .15s;color:var(--text2)}
+.q-actions{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
+.btn-review{background:#fff;border:1.5px solid var(--purple);color:var(--purple);padding:8px 14px;border-radius:7px;font-size:13px;font-weight:500}
+.btn-review.active{background:var(--purple2)}
+.btn-clear-r{background:#fff;border:1.5px solid var(--border);color:var(--text3);padding:8px 14px;border-radius:7px;font-size:13px}
+.btn-clear-r:hover{border-color:var(--red);color:var(--red)}
+.btn-savenext{background:var(--blue);color:#fff;border:none;padding:8px 18px;border-radius:7px;font-size:13px;font-weight:600;margin-left:auto}
+.btn-savenext:hover{background:#1649c0}
+.sidebar{width:272px;background:#fff;border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.sb-top{padding:14px;border-bottom:1px solid var(--border)}
+.sb-top h3{font-size:13px;font-weight:600;margin-bottom:10px}
+.legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3)}
+.leg-dot{width:15px;height:15px;border-radius:3px;flex-shrink:0}
+.sb-palette{flex:1;overflow-y:auto;padding:14px}
+.pal-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:14px}
+.pq{aspect-ratio:1;border-radius:6px;border:1.5px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;font-family:'IBM Plex Mono',monospace;background:#f9fafb;color:var(--text2);transition:all .15s}
+.pq:hover{border-color:var(--blue);color:var(--blue)}
+.pq.cur{border-color:var(--blue)!important;box-shadow:0 0 0 2px rgba(26,86,219,.3)}
+.pq.ans{background:var(--green);border-color:var(--green);color:#fff}
+.pq.vis{background:var(--red);border-color:var(--red);color:#fff}
+.pq.mrk{background:var(--purple);border-color:var(--purple);color:#fff}
+.sb-stats{padding:12px 14px;border-top:1px solid var(--border);background:#fafafa}
+.sb-stat{display:flex;justify-content:space-between;font-size:12px;padding:3px 0}
+.sb-stat .sl{color:var(--text3)}.sb-stat .sv{font-weight:600;font-family:'IBM Plex Mono',monospace}
+.submit-fixed{padding:14px;border-top:1px solid var(--border)}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:480px;overflow:hidden;box-shadow:var(--shl)}
+.modal-hd{background:var(--navy);color:#fff;padding:20px 24px}
+.modal-hd h3{font-size:16px;font-weight:600}
+.modal-hd p{font-size:12px;color:#94a3b8;margin-top:3px}
+.modal-bd{padding:24px}
+.sum-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+.sum-stat{background:#f9fafb;border-radius:8px;padding:12px;text-align:center}
+.sum-stat .ssv{font-size:22px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+.sum-stat .ssl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.sum-stat.sa .ssv{color:var(--green)}.sum-stat.su .ssv{color:var(--red)}.sum-stat.sm .ssv{color:var(--purple)}
+.modal-warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:11px 14px;font-size:13px;color:#92400e;margin-bottom:16px}
+.modal-actions{display:flex;gap:10px}
+.modal-actions button{flex:1;padding:11px;border-radius:8px;font-size:14px;font-weight:600}
+
+/* ── WAITING SCREEN ── */
+#waitScreen{background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px}
+.wait-card{background:#fff;border-radius:20px;max-width:520px;width:100%;padding:40px;text-align:center;box-shadow:var(--shl);border:1px solid var(--border)}
+.wait-icon{font-size:52px;margin-bottom:20px}
+.wait-card h2{font-size:22px;font-weight:600;color:var(--navy);margin-bottom:8px}
+.wait-card p{font-size:14px;color:var(--text3);line-height:1.7;margin-bottom:24px}
+.wait-members{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.wait-member{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:10px;border:1px solid var(--border);background:#fafafa}
+.wm-name{font-size:14px;font-weight:500}
+.wm-status{font-size:12px}
+
+/* ── RESULT SCREEN ── */
+#resultScreen{background:var(--bg)}
+.result-body{max-width:900px;margin:0 auto;padding:28px 24px 60px}
+.result-hero{background:linear-gradient(135deg,var(--navy),#1e3a5f);border-radius:16px;padding:28px;margin-bottom:22px;display:flex;gap:24px;align-items:center;color:#fff}
+.rh-circle{width:110px;height:110px;border-radius:50%;border:5px solid var(--amber);background:rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.rh-score{font-size:28px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+.rh-of{font-size:11px;color:#94a3b8}
+.rh-info h2{font-size:20px;font-weight:600;margin-bottom:4px}
+.rh-info p{color:#94a3b8;font-size:13px;margin-bottom:14px}
+.rh-chips{display:flex;gap:14px;flex-wrap:wrap}
+.rh-chip .cv{font-size:20px;font-weight:600;font-family:'IBM Plex Mono',monospace}
+.rh-chip .cl{font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+.rh-chip.green .cv{color:#6ee7b7}.rh-chip.red .cv{color:#fca5a5}.rh-chip.amber .cv{color:#fcd34d}.rh-chip.blue .cv{color:#93c5fd}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.r-card{background:#fff;border-radius:12px;border:1px solid var(--border);padding:20px;box-shadow:var(--sh)}
+.r-card h3{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:16px}
+.pb-wrap{margin-bottom:12px}
+.pb-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.pb{height:7px;background:#f3f4f6;border-radius:4px;overflow:hidden}
+.pb-fill{height:100%;border-radius:4px;transition:width 1.2s ease}
+.mk-table{width:100%;border-collapse:collapse;font-size:13px}
+.mk-table th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);padding:7px 10px;border-bottom:1px solid var(--border);text-align:left}
+.mk-table td{padding:9px 10px;border-bottom:1px solid var(--border)}
+.mk-table tr:last-child td{border-bottom:none;font-weight:700}
+.lb-section{background:#fff;border-radius:12px;border:1px solid var(--border);padding:20px;margin-bottom:22px;box-shadow:var(--sh)}
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;margin-bottom:6px;transition:background .15s}
+.lb-row:hover{background:#f9fafb}
+.lb-row.you{background:var(--blue2);border:1px solid #c7d7f9}
+.lb-rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.lb-name{flex:1;font-size:14px;font-weight:500}
+.lb-score{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px}
+.you-tag{font-size:10px;background:var(--blue);color:#fff;border-radius:10px;padding:1px 7px;margin-left:6px}
+.marksheet{background:#fff;border:2px solid var(--navy);border-radius:12px;padding:28px;margin-bottom:22px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ms-header{text-align:center;border-bottom:2px solid var(--navy);padding-bottom:16px;margin-bottom:20px}
+.ms-header h2{font-size:18px;font-weight:700;color:var(--navy)}
+.ms-header p{font-size:12px;color:var(--text3);margin-top:4px}
+.ms-body{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.ms-field{font-size:13px}
+.ms-field .mfl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.ms-field .mfv{font-weight:600;color:var(--navy);font-size:14px}
+.ms-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.ms-score-box{border:1.5px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.ms-score-box .msv{font-size:22px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--navy)}
+.ms-score-box .msl{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-top:2px}
+.ms-rank-banner{background:var(--navy);color:#fff;border-radius:8px;padding:14px;text-align:center;font-size:20px;font-weight:700;margin-bottom:20px}
+.ms-footer{border-top:1px solid var(--border);padding-top:12px;text-align:center;font-size:11px;color:var(--text3)}
+.sol-section{background:#fff;border-radius:12px;border:1px solid var(--border);padding:20px;box-shadow:var(--sh)}
+.sol-item{border:1px solid var(--border);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.sol-hd{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#fafafa;cursor:pointer}
+.sol-qn{font-size:12px;font-weight:600;color:var(--text3);min-width:22px}
+.sol-qt{font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sol-bd{padding:14px;border-top:1px solid var(--border);display:none}
+.sol-bd.open{display:block}
+.sol-opt{padding:8px 11px;border-radius:6px;font-size:13px;border:1px solid var(--border);display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sol-opt.ca{background:var(--green2);border-color:var(--green)}.sol-opt.wa{background:var(--red2);border-color:var(--red)}
+.sol-exp{font-size:12.5px;color:var(--text3);background:#f9fafb;border-radius:6px;padding:10px 12px;line-height:1.6;margin-top:10px}
+
+/* ── ADMIN ── */
+#adminScreen{background:var(--bg)}
+.admin-body{max-width:900px;margin:0 auto;padding:28px 24px 60px}
+.tabs{display:flex;background:#fff;border-radius:10px;border:1px solid var(--border);overflow:hidden;margin-bottom:22px}
+.tab-btn{flex:1;padding:11px;font-size:13px;font-weight:500;border:none;background:transparent;color:var(--text3);border-right:1px solid var(--border);cursor:pointer}
+.tab-btn:last-child{border-right:none}
+.tab-btn.on{background:var(--navy);color:#fff}
+.a-card{background:#fff;border-radius:12px;border:1px solid var(--border);padding:24px;margin-bottom:18px;box-shadow:var(--sh)}
+.a-card h3{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.q-item{display:flex;align-items:flex-start;gap:10px;padding:11px;background:#f9fafb;border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+.qi-num{font-size:11px;font-weight:600;color:var(--text3);min-width:22px;padding-top:2px}
+.qi-txt{flex:1;font-size:13px;line-height:1.5}
+.qi-del{background:none;border:none;color:#d1d5db;font-size:15px;cursor:pointer;padding:0 4px;line-height:1}
+.qi-del:hover{color:var(--red)}
+.pdf-drop{border:2.5px dashed var(--border);border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:all .2s;background:#fafafa}
+.pdf-drop:hover,.pdf-drop.over{border-color:var(--blue);background:var(--blue2)}
+.pdf-drop .pd-icon{font-size:36px;margin-bottom:10px}
+.pdf-drop p{font-size:14px;color:var(--text3)}
+.pdf-drop span{font-size:12px;color:var(--blue);font-weight:500}
+.gen-progress{margin-top:16px;display:none}
+.gen-step{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--text3)}
+.gen-step .gs-icon{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.gs-wait{background:#f3f4f6;color:var(--text3)}.gs-active{background:var(--blue2);color:var(--blue);animation:pulse2 1s infinite}
+.gs-done{background:var(--green2);color:var(--green)}.gs-err{background:var(--red2);color:var(--red)}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:.5}}
+.member-card{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px}
+.mc-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;flex-shrink:0}
+.mc-info{flex:1}
+.mc-name{font-size:14px;font-weight:500}
+.mc-code{font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace;margin-top:2px}
+
+@media(max-width:700px){
+  .exam-body{flex-direction:column}.sidebar{width:100%;border-left:none;border-top:1px solid var(--border)}
+  .result-grid{grid-template-columns:1fr}.result-hero{flex-direction:column}.ms-body{grid-template-columns:1fr}.ms-scores{grid-template-columns:repeat(2,1fr)}
+  .row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══════════════════════════════════════════════ -->
+<div id="loginScreen" class="screen">
+  <div class="login-card">
+    <div class="login-head">
+      <div class="login-logo">GT</div>
+      <h1>GATE 2027 Mock Portal</h1>
+      <p>Academic Test Engineering Portal</p>
+    </div>
+    <div class="login-band">Weekly &amp; Monthly Mock Test Series</div>
+    <div class="login-body">
+      <p class="login-text-helper">Enter your 4-digit access code</p>
+      <div class="code-inputs" id="codeInputs">
+        <input class="code-input" maxlength="1" data-idx="0" type="text" inputmode="numeric" title="Access code digit 1" placeholder="0">
+        <input class="code-input" maxlength="1" data-idx="1" type="text" inputmode="numeric" title="Access code digit 2" placeholder="0">
+        <input class="code-input" maxlength="1" data-idx="2" type="text" inputmode="numeric" title="Access code digit 3" placeholder="0">
+        <input class="code-input" maxlength="1" data-idx="3" type="text" inputmode="numeric" title="Access code digit 4" placeholder="0">
+      </div>
+      <button class="btn btn-primary btn-login-submit" onclick="doLogin()">Enter Portal →</button>
+      <div class="admin-toggle"><a onclick="showAdmin()">Admin Panel →</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══════════════════════════════════════════ -->
+<div id="dashScreen" class="screen hidden">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="tb-icon">GT</div>
+      <div><div class="tb-title">GATE 2027 Portal</div><div class="tb-sub" id="dbSubtitle">Learning Technology Lab</div></div>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-username" id="dbUserName"></span>
+      <button class="btn btn-ghost btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="dash-welcome">
+      <div class="dw-left">
+        <h2 id="dbWelcome">Welcome back!</h2>
+        <p id="dbWelcomeSub">Your GATE 2027 preparation dashboard</p>
+      </div>
+      <div class="dw-stats">
+        <div class="dw-stat"><div class="dsv" id="dsTestsTaken">0</div><div class="dsl">Tests Taken</div></div>
+        <div class="dw-stat"><div class="dsv" id="dsBestScore">—</div><div class="dsl">Best Score</div></div>
+        <div class="dw-stat"><div class="dsv" id="dsAvgScore">—</div><div class="dsl">Avg Score</div></div>
+        <div class="dw-stat"><div class="dsv" id="dsRank">—</div><div class="dsl">Best Rank</div></div>
+      </div>
+    </div>
+
+    <div class="section-title">Available Tests</div>
+    <div class="tests-grid" id="testsGrid">
+      <div style="color:var(--text3);font-size:13px;padding:20px">Loading tests...</div>
+    </div>
+
+    <div class="section-title">My Progress</div>
+    <div class="progress-card">
+      <h3>Attempt History</h3>
+      <div style="overflow-x:auto">
+        <table class="prog-table" id="progressTable">
+          <thead><tr><th>Test</th><th>Type</th><th>Score</th><th>Rank</th><th>Correct</th><th>Wrong</th><th>Date</th><th></th></tr></thead>
+          <tbody id="progressBody"><tr><td colspan="8" style="color:var(--text3);font-size:13px;padding:20px">No tests attempted yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EXAM ════════════════════════════════════════════════ -->
+<div id="examScreen" class="screen hidden">
+  <div class="exam-top">
+    <div class="et-info"><span class="et-name" id="exTitle"></span><span class="et-cand" id="exCand"></span></div>
+    <div class="timer-wrap"><span class="timer-lbl">Time Left</span><span class="timer-val" id="exTimer">00:00</span></div>
+    <button class="btn btn-amber" onclick="openSubmitModal()">Submit Test</button>
+  </div>
+  <div class="exam-body">
+    <div class="q-panel">
+      <div class="q-section-lbl">Section: General Biology — Biotechnology</div>
+      <div class="q-card">
+        <div class="q-meta-row">
+          <span class="q-num-pill" id="exQNum">Question 1</span>
+          <span class="q-marks-info"><span id="exMarksInfo"><span class="pos">+1</span> Correct · <span class="neg">−0.33</span> Wrong</span></span>
+        </div>
+        <div class="q-txt" id="exQTxt">Loading...</div>
+        <div class="opts-list" id="exOpts"></div>
+        <div class="q-actions">
+          <button class="btn-review" id="exBtnMark" onclick="toggleMark()">🔖 Mark for Review</button>
+          <button class="btn-clear-r" onclick="clearResp()">✕ Clear</button>
+          <button class="btn-savenext" onclick="saveNext()">Save &amp; Next →</button>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar">
+      <div class="sb-top">
+        <h3>Question Palette</h3>
+        <div class="legend-grid">
+          <div class="leg-item"><div class="leg-dot" style="background:#e5e7eb;border:1px solid #d1d5db"></div>Not Visited</div>
+          <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Answered</div>
+          <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>Not Answered</div>
+          <div class="leg-item"><div class="leg-dot" style="background:var(--purple)"></div>Marked</div>
+        </div>
+      </div>
+      <div class="sb-palette"><div class="pal-grid" id="exPalette"></div></div>
+      <div class="sb-stats">
+        <div class="sb-stat"><span class="sl">Answered</span><span class="sv" id="sbAns">0</span></div>
+        <div class="sb-stat"><span class="sl">Not Answered</span><span class="sv" id="sbNot">0</span></div>
+        <div class="sb-stat"><span class="sl">Marked</span><span class="sv" id="sbMark">0</span></div>
+        <div class="sb-stat"><span class="sl">Not Visited</span><span class="sv" id="sbUnvis">0</span></div>
+      </div>
+      <div class="submit-fixed">
+        <button class="btn btn-success" style="width:100%;justify-content:center" onclick="openSubmitModal()">Submit Test →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Submit Modal -->
+<div id="submitModal" class="modal-bg hidden">
+  <div class="modal">
+    <div class="modal-hd"><h3>Submit Test?</h3><p>Review your attempt summary below.</p></div>
+    <div class="modal-bd">
+      <div class="sum-grid">
+        <div class="sum-stat"><div class="ssv" id="smTotal">—</div><div class="ssl">Total Qs</div></div>
+        <div class="sum-stat sa"><div class="ssv" id="smAns">0</div><div class="ssl">Answered</div></div>
+        <div class="sum-stat su"><div class="ssv" id="smUnans">0</div><div class="ssl">Not Answered</div></div>
+        <div class="sum-stat sm"><div class="ssv" id="smMark">0</div><div class="ssl">Marked</div></div>
+      </div>
+      <div class="modal-warn" id="smWarn">⚠ You have unanswered questions.</div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeSubmitModal()">← Go Back</button>
+        <button class="btn btn-success" onclick="doSubmit()">Submit Final →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WAITING ═════════════════════════════════════════════ -->
+<div id="waitScreen" class="screen hidden">
+  <div class="topbar"><div class="topbar-brand"><div class="tb-icon">GT</div><div><div class="tb-title">GATE 2027 Portal</div></div></div></div>
+  <div style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 56px);padding:24px">
+    <div class="wait-card">
+      <div class="wait-icon">⏳</div>
+      <h2>Results Pending</h2>
+      <p>Your test has been submitted. Results will be published once all team members have completed the test.</p>
+      <div class="wait-members" id="waitMembers"></div>
+      <div style="font-size:13px;color:var(--text3)">This page refreshes automatically every 15 seconds.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULT ══════════════════════════════════════════════ -->
+<div id="resultScreen" class="screen hidden">
+  <div class="topbar">
+    <div class="topbar-brand"><div class="tb-icon">GT</div><div><div class="tb-title">Test Result</div><div class="tb-sub" id="resSubtitle"></div></div></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" style="color:#94a3b8;border-color:rgba(255,255,255,.2);font-size:12px" onclick="window.print()">🖨 Print Marksheet</button>
+      <button class="btn btn-ghost" style="color:#94a3b8;border-color:rgba(255,255,255,.2);font-size:12px" onclick="goToDash()">← Dashboard</button>
+    </div>
+  </div>
+  <div class="result-body">
+    <div class="result-hero">
+      <div class="rh-circle"><div class="rh-score" id="resScore">0</div><div class="rh-of" id="resOf">/ 50</div></div>
+      <div class="rh-info">
+        <h2 id="resName"></h2><p id="resTestName"></p>
+        <div class="rh-chips">
+          <div class="rh-chip green"><div class="cv" id="resCorrect">0</div><div class="cl">Correct</div></div>
+          <div class="rh-chip red"><div class="cv" id="resWrong">0</div><div class="cl">Wrong</div></div>
+          <div class="rh-chip amber"><div class="cv" id="resSkipped">0</div><div class="cl">Skipped</div></div>
+          <div class="rh-chip blue"><div class="cv" id="resPct">0%</div><div class="cl">Score %</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="r-card">
+        <h3>Performance Breakdown</h3>
+        <div class="pb-wrap"><div class="pb-row"><span>Marks Scored</span><span id="pb1l" style="font-weight:600"></span></div><div class="pb"><div class="pb-fill" id="pb1" style="background:var(--blue)"></div></div></div>
+        <div class="pb-wrap"><div class="pb-row"><span>Correct</span><span id="pb2l" style="color:var(--green);font-weight:600"></span></div><div class="pb"><div class="pb-fill" id="pb2" style="background:var(--green)"></div></div></div>
+        <div class="pb-wrap"><div class="pb-row"><span>Wrong</span><span id="pb3l" style="color:var(--red);font-weight:600"></span></div><div class="pb"><div class="pb-fill" id="pb3" style="background:var(--red)"></div></div></div>
+        <div class="pb-wrap"><div class="pb-row"><span>Attempted</span><span id="pb4l" style="font-weight:600"></span></div><div class="pb"><div class="pb-fill" id="pb4" style="background:#9ca3af"></div></div></div>
+      </div>
+      <div class="r-card">
+        <h3>Marks Summary</h3>
+        <table class="mk-table">
+          <thead><tr><th>Category</th><th>Qs</th><th>Marks</th></tr></thead>
+          <tbody>
+            <tr><td>✅ Correct</td><td id="mkC">0</td><td style="color:var(--green)" id="mkCM">+0</td></tr>
+            <tr><td>❌ Wrong</td><td id="mkW">0</td><td style="color:var(--red)" id="mkWM">−0</td></tr>
+            <tr><td>⬜ Skipped</td><td id="mkS">0</td><td>0</td></tr>
+            <tr><td><b>Net Score</b></td><td id="mkT">—</td><td id="mkNet" style="font-size:15px">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Marksheet -->
+    <div class="marksheet" id="marksheet">
+      <div class="ms-header">
+        <h2>GATE 2027 PREPARATION — OFFICIAL MARKSHEET</h2>
+        <p>AI-powered mock test series — Weekly Builder</p>
+      </div>
+      <div class="ms-body">
+        <div class="ms-field"><div class="mfl">Candidate Name</div><div class="mfv" id="msName">—</div></div>
+        <div class="ms-field"><div class="mfl">Access Code</div><div class="mfv" id="msRoll">—</div></div>
+        <div class="ms-field"><div class="mfl">Test Name</div><div class="mfv" id="msTest">—</div></div>
+        <div class="ms-field"><div class="mfl">Test Type</div><div class="mfv" id="msType">—</div></div>
+        <div class="ms-field"><div class="mfl">Date &amp; Time</div><div class="mfv" id="msDate">—</div></div>
+        <div class="ms-field"><div class="mfl">Duration</div><div class="mfv" id="msDuration">—</div></div>
+      </div>
+      <div class="ms-scores">
+        <div class="ms-score-box"><div class="msv" id="msTotal">—</div><div class="msl">Total Marks</div></div>
+        <div class="ms-score-box"><div class="msv" id="msScore">—</div><div class="msl">Score Obtained</div></div>
+        <div class="ms-score-box"><div class="msv" id="msPct">—</div><div class="msl">Percentage</div></div>
+        <div class="ms-score-box"><div class="msv" id="msGateScore">—</div><div class="msl">GATE Score (est.)</div></div>
+      </div>
+      <div class="ms-rank-banner" id="msRankBanner">RANK — / 4</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px">
+        <div class="ms-score-box"><div class="msv" id="msCorrect" style="color:var(--green)">0</div><div class="msl">Correct</div></div>
+        <div class="ms-score-box"><div class="msv" id="msWrong" style="color:var(--red)">0</div><div class="msl">Wrong</div></div>
+        <div class="ms-score-box"><div class="msv" id="msSkipped" style="color:var(--gray)">0</div><div class="msl">Skipped</div></div>
+      </div>
+      <div class="ms-footer">This is a computer-generated marksheet for GATE 2027 mock test preparation purposes only. · Learning Technology Lab</div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="lb-section">
+      <h3 style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:14px">🏆 Team Leaderboard — This Test</h3>
+      <div id="lbList"></div>
+    </div>
+
+    <!-- Solutions -->
+    <div class="sol-section">
+      <h3 style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:14px">📖 Answer Key &amp; Explanations</h3>
+      <div id="solList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN ════════════════════════════════════════════════ -->
+<div id="adminScreen" class="screen hidden">
+  <div class="topbar">
+    <div class="topbar-brand"><div class="tb-icon" style="background:#fff;color:var(--navy)">AD</div><div><div class="tb-title">Admin Panel</div><div class="tb-sub">Test Manager</div></div></div>
+    <button class="btn btn-ghost" style="color:#94a3b8;border-color:rgba(255,255,255,.2);font-size:12px" onclick="showScreen('loginScreen')">← Back</button>
+  </div>
+  <div class="admin-body">
+    <div class="tabs">
+      <button class="tab-btn on" onclick="switchTab('members',this)">👥 Members</button>
+      <button class="tab-btn" onclick="switchTab('upload',this)">📄 Upload PDF</button>
+      <button class="tab-btn" onclick="switchTab('tests',this)">📋 Manage Tests</button>
+      <button class="tab-btn" onclick="switchTab('results',this)">📊 All Results</button>
+      <button class="tab-btn" onclick="switchTab('config',this)">⚙ Config</button>
+    </div>
+
+    <!-- MEMBERS TAB -->
+    <div id="tab-members">
+      <div class="a-card">
+        <h3>Team Members (4 members)</h3>
+        <div id="membersList"></div>
+        <div class="divider"></div>
+        <h3 style="border:none;padding:0;margin-bottom:14px">Add / Update Member</h3>
+        <div class="row2">
+          <div class="form-group" style="margin:0"><label>Full Name</label><input class="form-input" id="memName" placeholder="e.g. Bharath Kumar"></div>
+          <div class="form-group" style="margin:0"><label>4-Digit Access Code</label><input class="form-input" id="memCode" placeholder="e.g. 1234" maxlength="4" style="font-family:'IBM Plex Mono',monospace;letter-spacing:3px"></div>
+        </div>
+        <div style="margin-top:12px"><button class="btn btn-primary" onclick="saveMember()">Save Member</button></div>
+      </div>
+    </div>
+
+    <!-- UPLOAD TAB -->
+    <div id="tab-upload" class="hidden">
+      <div class="a-card">
+        <h3>Upload PDF → Auto-Generate Questions via AI</h3>
+        <div class="row2" style="margin-bottom:16px">
+          <div class="form-group" style="margin:0"><label>Test Name</label><input class="form-input" id="upTestName" placeholder="e.g. Weekly Mock Test 3 — Enzymes"></div>
+          <div class="form-group" style="margin:0"><label>Test Type</label>
+            <select class="form-input" id="upTestType">
+              <option value="weekly">Weekly Mock (50 marks · 90 min)</option>
+              <option value="monthly">Monthly Mock (100 marks · 3 hours)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2" style="margin-bottom:16px">
+          <div class="form-group" style="margin:0"><label>Anthropic API Key</label><input class="form-input" id="upApiKey" type="password" placeholder="sk-ant-..."></div>
+          <div class="form-group" style="margin:0"><label>Questions to Generate</label><input class="form-input" id="upQCount" type="number" value="25" min="10" max="65"></div>
+        </div>
+        <div class="pdf-drop" id="pdfDrop" onclick="document.getElementById('pdfFile').click()">
+          <div class="pd-icon">📄</div>
+          <p id="pdfDropTxt">Drag &amp; drop your PDF here or click to browse</p>
+          <span>Supports: NPTEL lecture PDFs, textbook chapters, notes</span>
+        </div>
+        <input type="file" id="pdfFile" accept=".pdf" style="display:none" onchange="onPdfSelect(this)">
+        <div class="gen-progress" id="genProgress">
+          <div class="gen-step"><div class="gs-icon gs-wait" id="gs1">1</div><span id="gs1t">Reading PDF content...</span></div>
+          <div class="gen-step"><div class="gs-icon gs-wait" id="gs2">2</div><span id="gs2t">Sending to Claude AI for analysis...</span></div>
+          <div class="gen-step"><div class="gs-icon gs-wait" id="gs3">3</div><span id="gs3t">Generating GATE-style questions...</span></div>
+          <div class="gen-step"><div class="gs-icon gs-wait" id="gs4">4</div><span id="gs4t">Saving test to database...</span></div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="generateFromPdf()" id="btnGenerate">🤖 Generate Test with AI</button>
+          <span id="genStatus" style="font-size:13px;color:var(--text3);align-self:center"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TESTS TAB -->
+    <div id="tab-tests" class="hidden">
+      <div class="a-card">
+        <h3>All Tests</h3>
+        <div id="adminTestsList"><div style="color:var(--text3);font-size:13px">Loading...</div></div>
+      </div>
+      <div class="a-card">
+        <h3>Add Question Manually</h3>
+        <div class="form-group"><label>Select Test</label><select class="form-input" id="aqTest"><option value="">Loading...</option></select></div>
+        <div class="form-group"><label>Question (marks: 1 or 2)</label>
+          <div style="display:flex;gap:10px;margin-bottom:8px">
+            <select class="form-input" id="aqMarks" style="width:100px"><option value="1">1 Mark</option><option value="2">2 Marks</option></select>
+          </div>
+          <textarea class="form-input" id="aqQ" rows="3" placeholder="Enter question text..."></textarea>
+        </div>
+        <div class="row2">
+          <div class="form-group" style="margin:0"><label>Option A</label><input class="form-input" id="aqA" placeholder="Option A"></div>
+          <div class="form-group" style="margin:0"><label>Option B</label><input class="form-input" id="aqB" placeholder="Option B"></div>
+        </div>
+        <div class="row2" style="margin-top:10px">
+          <div class="form-group" style="margin:0"><label>Option C</label><input class="form-input" id="aqC" placeholder="Option C"></div>
+          <div class="form-group" style="margin:0"><label>Option D</label><input class="form-input" id="aqD" placeholder="Option D"></div>
+        </div>
+        <div class="row2" style="margin-top:10px">
+          <div class="form-group" style="margin:0"><label>Correct Answer</label>
+            <select class="form-input" id="aqAns"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+          </div>
+          <div class="form-group" style="margin:0"><label>Explanation</label><input class="form-input" id="aqExp" placeholder="Why this answer is correct..."></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px" onclick="addManualQ()">+ Add Question</button>
+      </div>
+    </div>
+
+    <!-- RESULTS TAB -->
+    <div id="tab-results" class="hidden">
+      <div class="a-card">
+        <h3>All Submissions</h3>
+        <div style="overflow-x:auto" id="adminResultsTable"><div style="color:var(--text3);font-size:13px">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- CONFIG TAB -->
+    <div id="tab-config" class="hidden">
+      <div class="a-card">
+        <h3>Supabase Configuration</h3>
+        <div class="form-group"><label>Supabase Project URL</label><input class="form-input" id="cfgUrl" placeholder="https://xxxx.supabase.co"></div>
+        <div class="form-group"><label>Supabase Anon Key</label><input class="form-input" id="cfgKey" type="password" placeholder="eyJhbGci..."></div>
+        <button class="btn btn-primary" onclick="saveConfig()">Save &amp; Connect</button>
+        <div id="cfgStatus" style="margin-top:12px;font-size:13px"></div>
+      </div>
+      <div class="a-card">
+        <h3>Database Setup SQL</h3>
+        <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Run this SQL in your Supabase SQL Editor to create all required tables:</p>
+        <pre id="setupSql" style="background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:16px;font-size:12px;overflow-x:auto;white-space:pre-wrap;line-height:1.7;font-family:'IBM Plex Mono',monospace"></pre>
+        <button class="btn btn-ghost" style="margin-top:12px" onclick="copySql()">📋 Copy SQL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div id="loadingOverlay" class="loading-overlay hidden">
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <div style="font-size:14px;font-weight:500;color:var(--text)" id="loadingMsg">Processing...</div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  CONFIG — paste your Supabase URL + Key here after setup
+// ════════════════════════════════════════════════════════════
+var SUPABASE_URL = localStorage.getItem('sb_url') || '';
+var SUPABASE_KEY = localStorage.getItem('sb_key') || '';
+var sb = null;
+
+function initSupabase() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return false;
+  try {
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    return true;
+  } catch(e) { return false; }
+}
+initSupabase();
+
+// ════════ STATE ════════════════════════════════════════════
+var S = {
+  user: null,        // { id, name, code, color }
+  exam: null,        // current test object
+  questions: [],     // current test questions
+  cur: 0,
+  answers: {},       // {idx: optIdx}
+  marked: {},        // {idx: true}
+  visited: {},       // {idx: true}
+  timer: null,
+  secsLeft: 0,
+  submissionId: null,
+  waitPoll: null,
+};
+
+var COLORS = ['#3b82f6','#8b5cf6','#ec4899','#10b981'];
+
+// ════════ HELPERS ══════════════════════════════════════════
+function showScreen(id) {
+  ['loginScreen','dashScreen','examScreen','waitScreen','resultScreen','adminScreen'].forEach(function(s){
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast' + (type?' '+type:'');
+  t.classList.remove('hidden');
+  setTimeout(function(){ t.classList.add('hidden'); }, 3500);
+}
+function showLoading(msg) {
+  document.getElementById('loadingMsg').textContent = msg||'Processing...';
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+}
+function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
+function fmt2(n){ return n<10?'0'+n:n; }
+
+// ════════ CODE INPUT UX ════════════════════════════════════
+document.querySelectorAll('.code-input').forEach(function(inp) {
+  inp.addEventListener('input', function() {
+    this.classList.toggle('filled', this.value.length>0);
+    var idx = parseInt(this.dataset.idx);
+    if (this.value && idx < 3) document.querySelectorAll('.code-input')[idx+1].focus();
+    if (getCode().length === 4) doLogin();
+  });
+  inp.addEventListener('keydown', function(e) {
+    if (e.key === 'Backspace' && !this.value) {
+      var idx = parseInt(this.dataset.idx);
+      if (idx > 0) document.querySelectorAll('.code-input')[idx-1].focus();
+    }
+  });
+  inp.addEventListener('paste', function(e) {
+    e.preventDefault();
+    var pasted = (e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,4);
+    var inputs = document.querySelectorAll('.code-input');
+    for (var i=0;i<pasted.length&&i<4;i++) { inputs[i].value=pasted[i]; inputs[i].classList.add('filled'); }
+    if (pasted.length===4) doLogin();
+  });
+});
+function getCode() { return Array.from(document.querySelectorAll('.code-input')).map(function(i){return i.value}).join(''); }
+
+// ════════ LOGIN ════════════════════════════════════════════
+async function doLogin() {
+  var code = getCode();
+  if (code.length < 4) return;
+  if (!sb) { showToast('Database not connected. Please configure Supabase in Admin → Config.','error'); return; }
+  showLoading('Authenticating...');
+  try {
+    var { data, error } = await sb.from('members').select('*').eq('code', code).single();
+    if (error || !data) { hideLoading(); showToast('Invalid access code. Please try again.','error'); document.querySelectorAll('.code-input').forEach(function(i){i.value='';i.classList.remove('filled');}); document.querySelectorAll('.code-input')[0].focus(); return; }
+    S.user = data;
+    hideLoading();
+    loadDashboard();
+  } catch(e) { hideLoading(); showToast('Connection error. Check config.','error'); }
+}
+
+function doLogout() {
+  S.user = null; S.exam = null; S.questions = [];
+  document.querySelectorAll('.code-input').forEach(function(i){i.value='';i.classList.remove('filled');});
+  showScreen('loginScreen');
+}
+
+// ════════ DASHBOARD ════════════════════════════════════════
+async function loadDashboard() {
+  showScreen('dashScreen');
+  document.getElementById('dbUserName').textContent = S.user.name;
+  document.getElementById('dbWelcome').textContent = 'Welcome back, ' + S.user.name.split(' ')[0] + '!';
+
+  try {
+    // Load tests
+    var { data: tests } = await sb.from('tests').select('*').eq('is_active', true).order('created_at', {ascending:false});
+    // Load my submissions
+    var { data: mySubs } = await sb.from('submissions').select('*').eq('member_id', S.user.id).order('submitted_at', {ascending:false});
+
+    renderTests(tests||[], mySubs||[]);
+    renderProgress(mySubs||[], tests||[]);
+    updateDashStats(mySubs||[]);
+  } catch(e) { showToast('Error loading dashboard','error'); }
+}
+
+function renderTests(tests, mySubs) {
+  var grid = document.getElementById('testsGrid');
+  if (!tests.length) { grid.innerHTML='<div style="color:var(--text3);font-size:13px;padding:20px">No tests available yet. Ask admin to upload a test.</div>'; return; }
+  var mySubMap = {};
+  (mySubs||[]).forEach(function(s){ mySubMap[s.test_id] = s; });
+  grid.innerHTML = tests.map(function(t) {
+    var sub = mySubMap[t.id];
+    var typeLabel = t.type==='monthly'?'Monthly Mock':'Weekly Mock';
+    var typeColor = t.type==='monthly'?'badge-purple':'badge-blue';
+    var dur = t.type==='monthly'?'3 hours':'90 minutes';
+    var marks = t.type==='monthly'?100:50;
+    var status = '';
+    if (sub) {
+      if (sub.result_released) status = '<span class="badge badge-green">Completed ✓</span>';
+      else status = '<span class="badge badge-amber">Submitted — awaiting team</span>';
+    }
+    var locked = sub ? true : false;
+    return '<div class="test-card'+(locked?' locked':'')+'" onclick="'+(locked?'':'openTest(\''+t.id+'\')')+'">'+
+      (locked?'<div class="tc-lock">'+( sub && sub.result_released ?'✅':'🔒')+'</div>':'')+
+      '<div class="tc-type"><span class="badge '+typeColor+'">'+typeLabel+'</span></div>'+
+      '<div class="tc-name">'+t.name+'</div>'+
+      '<div class="tc-meta"><span>📋 '+t.question_count+' Questions</span><span>⏱ '+dur+'</span><span>🎯 '+marks+' Marks</span></div>'+
+      '<div class="tc-footer">'+status+((!locked)?'<button class="btn btn-primary" style="font-size:12px;padding:7px 14px">Start Test →</button>':'')+'</div>'+
+      '</div>';
+  }).join('');
+}
+
+function renderProgress(subs, tests) {
+  var tbody = document.getElementById('progressBody');
+  if (!subs.length) { tbody.innerHTML='<tr><td colspan="8" style="color:var(--text3);font-size:13px;padding:16px">No tests attempted yet.</td></tr>'; return; }
+  var testMap = {};
+  (tests||[]).forEach(function(t){ testMap[t.id]=t; });
+  tbody.innerHTML = subs.filter(function(s){return s.result_released;}).map(function(s,i) {
+    var t = testMap[s.test_id]||{};
+    var rankClass = s.rank===1?'rank-1':s.rank===2?'rank-2':s.rank===3?'rank-3':'rank-n';
+    return '<tr>'+
+      '<td style="font-weight:500">'+t.name+'</td>'+
+      '<td><span class="badge '+(t.type==='monthly'?'badge-purple':'badge-blue')+'">'+( t.type==='monthly'?'Monthly':'Weekly')+'</span></td>'+
+      '<td style="font-family:\'IBM Plex Mono\',monospace;font-weight:600">'+s.net_score+'</td>'+
+      '<td><div class="rank-badge '+rankClass+'" style="width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:11px;font-weight:700">'+(s.rank||'—')+'</div></td>'+
+      '<td style="color:var(--green);font-weight:600">'+s.correct+'</td>'+
+      '<td style="color:var(--red);font-weight:600">'+s.wrong+'</td>'+
+      '<td style="color:var(--text3)">'+new Date(s.submitted_at).toLocaleDateString()+'</td>'+
+      '<td><button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="viewResult(\''+s.id+'\')">View →</button></td>'+
+      '</tr>';
+  }).join('') || '<tr><td colspan="8" style="color:var(--text3);font-size:13px;padding:16px">Complete tests to see results here.</td></tr>';
+}
+
+function updateDashStats(subs) {
+  var released = subs.filter(function(s){return s.result_released;});
+  document.getElementById('dsTestsTaken').textContent = released.length;
+  if (released.length) {
+    var scores = released.map(function(s){return s.net_score;});
+    document.getElementById('dsBestScore').textContent = Math.max.apply(null,scores);
+    document.getElementById('dsAvgScore').textContent = (scores.reduce(function(a,b){return a+b;},0)/scores.length).toFixed(1);
+    var best = released.sort(function(a,b){return (a.rank||99)-(b.rank||99)})[0];
+    document.getElementById('dsRank').textContent = (best&&best.rank) ? '#'+best.rank : '—';
+  }
+}
+
+function goToDash() { loadDashboard(); }
+
+// ════════ OPEN TEST ════════════════════════════════════════
+async function openTest(testId) {
+  showLoading('Loading test...');
+  try {
+    var { data: test } = await sb.from('tests').select('*').eq('id', testId).single();
+    var { data: questions } = await sb.from('questions').select('*').eq('test_id', testId).order('order_num');
+    if (!test || !questions || !questions.length) { hideLoading(); showToast('Test questions not available yet.','error'); return; }
+    S.exam = test; S.questions = questions;
+    S.cur = 0; S.answers = {}; S.marked = {}; S.visited = {};
+    var secs = test.duration_mins * 60;
+    S.secsLeft = secs;
+    hideLoading();
+    startExam();
+  } catch(e) { hideLoading(); showToast('Error loading test','error'); }
+}
+
+// ════════ EXAM ENGINE ══════════════════════════════════════
+function startExam() {
+  document.getElementById('exTitle').textContent = S.exam.name;
+  document.getElementById('exCand').textContent = S.user.name + ' · ' + S.exam.type.charAt(0).toUpperCase()+S.exam.type.slice(1)+' Mock';
+  buildPalette(); renderQ(0); startTimer();
+  showScreen('examScreen');
+}
+
+function startTimer() {
+  clearInterval(S.timer);
+  updateTimer();
+  S.timer = setInterval(function(){ S.secsLeft--; updateTimer(); if(S.secsLeft<=0){clearInterval(S.timer);doSubmit();} }, 1000);
+}
+function updateTimer() {
+  var m=Math.floor(S.secsLeft/60), s=S.secsLeft%60;
+  var el=document.getElementById('exTimer');
+  el.textContent=fmt2(m)+':'+fmt2(s);
+  el.className='timer-val'+(S.secsLeft<=60?' danger':S.secsLeft<=300?' warn':'');
+}
+
+function renderQ(idx) {
+  S.cur=idx; S.visited[idx]=true;
+  var q=S.questions[idx];
+  var marks=q.marks||1;
+  var neg=(marks===2)?0.67:0.33;
+  document.getElementById('exQNum').textContent='Question '+(idx+1)+' of '+S.questions.length;
+  document.getElementById('exMarksInfo').innerHTML='<span class="pos">+'+(marks==='2'||marks===2?'2':'1')+'</span> Correct · <span class="neg">−'+neg+'</span> Wrong';
+  document.getElementById('exQTxt').textContent=q.question;
+  var opts=document.getElementById('exOpts');
+  opts.innerHTML='';
+  var options=[q.option_a,q.option_b,q.option_c,q.option_d];
+  options.forEach(function(opt,j){
+    var btn=document.createElement('button');
+    btn.className='opt-btn'+(S.answers[idx]===j?' sel':'');
+    btn.innerHTML='<span class="opt-lbl">'+String.fromCharCode(65+j)+'</span><span>'+opt+'</span>';
+    btn.onclick=function(){S.answers[idx]=j;renderQ(idx);};
+    opts.appendChild(btn);
+  });
+  var mb=document.getElementById('exBtnMark');
+  mb.classList.toggle('active',!!S.marked[idx]);
+  updatePalette(); updateSbStats();
+}
+
+function toggleMark(){ if(S.marked[S.cur])delete S.marked[S.cur]; else S.marked[S.cur]=true; renderQ(S.cur); }
+function clearResp(){ delete S.answers[S.cur]; renderQ(S.cur); }
+function saveNext(){ if(S.cur<S.questions.length-1)renderQ(S.cur+1); }
+
+function buildPalette(){
+  var g=document.getElementById('exPalette'); g.innerHTML='';
+  S.questions.forEach(function(_,i){
+    var b=document.createElement('button');
+    b.className='pq'; b.textContent=i+1; b.id='pq'+i;
+    b.onclick=function(){renderQ(i);}; g.appendChild(b);
+  });
+}
+function updatePalette(){
+  S.questions.forEach(function(_,i){
+    var b=document.getElementById('pq'+i); if(!b)return;
+    b.className='pq';
+    if(i===S.cur)b.classList.add('cur');
+    if(S.marked[i])b.classList.add('mrk');
+    else if(S.answers[i]!==undefined)b.classList.add('ans');
+    else if(S.visited[i])b.classList.add('vis');
+  });
+}
+function updateSbStats(){
+  var a=Object.keys(S.answers).length, m=Object.keys(S.marked).length, v=Object.keys(S.visited).length;
+  document.getElementById('sbAns').textContent=a;
+  document.getElementById('sbNot').textContent=v-a;
+  document.getElementById('sbMark').textContent=m;
+  document.getElementById('sbUnvis').textContent=S.questions.length-v;
+}
+
+// ════════ SUBMIT MODAL ═════════════════════════════════════
+function openSubmitModal(){
+  var a=Object.keys(S.answers).length, m=Object.keys(S.marked).length, u=S.questions.length-a;
+  document.getElementById('smTotal').textContent=S.questions.length;
+  document.getElementById('smAns').textContent=a;
+  document.getElementById('smUnans').textContent=u;
+  document.getElementById('smMark').textContent=m;
+  var w=document.getElementById('smWarn');
+  if(u===0){w.style.display='none';}else{w.style.display='block';w.textContent='⚠ You have '+u+' unanswered question(s).';}
+  document.getElementById('submitModal').classList.remove('hidden');
+}
+function closeSubmitModal(){ document.getElementById('submitModal').classList.add('hidden'); }
+
+// ════════ SUBMIT & SCORE ═══════════════════════════════════
+async function doSubmit() {
+  clearInterval(S.timer);
+  closeSubmitModal();
+  showLoading('Submitting test...');
+  var correct=0,wrong=0,skipped=0,net=0;
+  S.questions.forEach(function(q,i){
+    var marks=parseInt(q.marks)||1;
+    var neg=marks===2?0.67:0.33;
+    if(S.answers[i]===undefined){skipped++;}
+    else if(S.answers[i]===q.correct_option){correct++;net+=marks;}
+    else{wrong++;net-=neg;}
+  });
+  net=Math.round(net*100)/100;
+  var totalMarks=S.exam.type==='monthly'?100:50;
+  var gateScore=Math.round(((net/totalMarks)*900+100)*10)/10;
+  var pct=Math.round((net/totalMarks)*100);
+  try {
+    var { data: sub, error } = await sb.from('submissions').insert({
+      test_id: S.exam.id, member_id: S.user.id, member_name: S.user.name,
+      answers: S.answers, correct: correct, wrong: wrong, skipped: skipped,
+      net_score: net, percentage: pct, gate_score: gateScore,
+      total_marks: totalMarks, result_released: false
+    }).select().single();
+    if(error) throw error;
+    S.submissionId = sub.id;
+    // Check if all members submitted
+    await checkAndRelease(S.exam.id, sub.id);
+    hideLoading();
+    showWaiting();
+  } catch(e) { hideLoading(); showToast('Error saving submission: '+e.message,'error'); }
+}
+
+async function checkAndRelease(testId, mySubId) {
+  // Count members
+  var { data: members } = await sb.from('members').select('id');
+  var memberCount = (members||[]).length;
+  // Count submissions for this test
+  var { data: subs } = await sb.from('submissions').select('*').eq('test_id', testId);
+  if (!subs || subs.length < memberCount) return; // not all done yet
+  // All done — calculate ranks and release results
+  var sorted = [...subs].sort(function(a,b){return b.net_score-a.net_score;});
+  var updates = sorted.map(function(s,i){
+    return sb.from('submissions').update({rank: i+1, result_released: true}).eq('id', s.id);
+  });
+  await Promise.all(updates);
+}
+
+// ════════ WAITING SCREEN ═══════════════════════════════════
+async function showWaiting() {
+  await loadWaitStatus();
+  showScreen('waitScreen');
+  S.waitPoll = setInterval(async function(){
+    var released = await loadWaitStatus();
+    if(released) { clearInterval(S.waitPoll); await viewResult(S.submissionId); }
+  }, 15000);
+}
+
+async function loadWaitStatus() {
+  try {
+    var { data: members } = await sb.from('members').select('id,name');
+    var { data: subs } = await sb.from('submissions').select('member_id,member_name,result_released').eq('test_id', S.exam.id);
+    var subMap = {};
+    (subs||[]).forEach(function(s){ subMap[s.member_id]=s; });
+    var html = (members||[]).map(function(m){
+      var sub = subMap[m.id];
+      var done = !!sub;
+      var released = sub && sub.result_released;
+      return '<div class="wait-member"><span class="wm-name">'+m.name+(m.id===S.user.id?' <span style="font-size:11px;color:var(--blue)">(You)</span>':'')+'</span>'+
+        '<span class="wm-status"><span class="badge '+(released?'badge-green':done?'badge-amber':'badge-gray')+'">'+(released?'Result Ready':done?'Submitted':'Pending')+'</span></span></div>';
+    }).join('');
+    document.getElementById('waitMembers').innerHTML = html;
+    var allReleased = (subs||[]).length > 0 && (subs||[]).every(function(s){return s.result_released;});
+    return allReleased;
+  } catch(e) { return false; }
+}
+
+// ════════ VIEW RESULT ══════════════════════════════════════
+async function viewResult(subId) {
+  showLoading('Loading results...');
+  try {
+    var { data: sub } = await sb.from('submissions').select('*').eq('id', subId).single();
+    var { data: test } = await sb.from('tests').select('*').eq('id', sub.test_id).single();
+    var { data: qs } = await sb.from('questions').select('*').eq('test_id', sub.test_id).order('order_num');
+    var { data: allSubs } = await sb.from('submissions').select('*').eq('test_id', sub.test_id).eq('result_released', true).order('rank');
+    hideLoading();
+    renderResult(sub, test, qs, allSubs||[]);
+  } catch(e) { hideLoading(); showToast('Error loading result','error'); }
+}
+
+function renderResult(sub, test, qs, allSubs) {
+  showScreen('resultScreen');
+  document.getElementById('resSubtitle').textContent = test.name;
+  document.getElementById('resScore').textContent = sub.net_score;
+  document.getElementById('resOf').textContent = '/ '+ sub.total_marks;
+  document.getElementById('resName').textContent = sub.member_name;
+  document.getElementById('resTestName').textContent = test.name + ' · ' + (test.type==='monthly'?'Monthly Mock':'Weekly Mock');
+  document.getElementById('resCorrect').textContent = sub.correct;
+  document.getElementById('resWrong').textContent = sub.wrong;
+  document.getElementById('resSkipped').textContent = sub.skipped;
+  document.getElementById('resPct').textContent = sub.percentage+'%';
+
+  var tm = sub.total_marks;
+  document.getElementById('pb1l').textContent = sub.net_score+' / '+tm;
+  document.getElementById('pb2l').textContent = sub.correct+' / '+qs.length;
+  document.getElementById('pb3l').textContent = sub.wrong+' / '+qs.length;
+  document.getElementById('pb4l').textContent = (sub.correct+sub.wrong)+' / '+qs.length;
+  setTimeout(function(){
+    document.getElementById('pb1').style.width=Math.max(0,Math.min(100,(sub.net_score/tm)*100))+'%';
+    document.getElementById('pb2').style.width=(sub.correct/qs.length*100)+'%';
+    document.getElementById('pb3').style.width=(sub.wrong/qs.length*100)+'%';
+    document.getElementById('pb4').style.width=((sub.correct+sub.wrong)/qs.length*100)+'%';
+  },300);
+
+  document.getElementById('mkC').textContent=sub.correct;
+  document.getElementById('mkW').textContent=sub.wrong;
+  document.getElementById('mkS').textContent=sub.skipped;
+  document.getElementById('mkT').textContent=qs.length;
+  var cmarks=0,wmarks=0;
+  qs.forEach(function(q,i){
+    var m=parseInt(q.marks)||1; var neg=m===2?0.67:0.33;
+    var ans=(sub.answers||{})[i];
+    if(ans!==undefined){if(ans===q.correct_option){cmarks+=m;}else{wmarks+=neg;}}
+  });
+  document.getElementById('mkCM').textContent='+'+cmarks.toFixed(2);
+  document.getElementById('mkWM').textContent='−'+wmarks.toFixed(2);
+  document.getElementById('mkNet').textContent=(sub.net_score>=0?'+':'')+sub.net_score;
+  document.getElementById('mkNet').style.color=sub.net_score>=0?'var(--green)':'var(--red)';
+
+  // Marksheet
+  document.getElementById('msName').textContent=sub.member_name;
+  document.getElementById('msRoll').textContent=sub.member_id;
+  document.getElementById('msTest').textContent=test.name;
+  document.getElementById('msType').textContent=test.type==='monthly'?'Monthly Mock Test (100 Marks · 3 Hours)':'Weekly Mock Test (50 Marks · 90 Minutes)';
+  document.getElementById('msDate').textContent=new Date(sub.submitted_at||Date.now()).toLocaleString();
+  document.getElementById('msDuration').textContent=test.duration_mins+' minutes';
+  document.getElementById('msTotal').textContent=tm;
+  document.getElementById('msScore').textContent=sub.net_score;
+  document.getElementById('msPct').textContent=sub.percentage+'%';
+  document.getElementById('msGateScore').textContent=sub.gate_score||'—';
+  document.getElementById('msCorrect').textContent=sub.correct;
+  document.getElementById('msWrong').textContent=sub.wrong;
+  document.getElementById('msSkipped').textContent=sub.skipped;
+  var rankOrd=['st','nd','rd','th'];
+  var r=sub.rank||'—';
+  document.getElementById('msRankBanner').textContent='RANK '+r+' / '+allSubs.length+' — '+sub.member_name;
+
+  // Leaderboard
+  var lbColors=['#f59e0b','#9ca3af','#fcd34d'];
+  document.getElementById('lbList').innerHTML=allSubs.map(function(s,i){
+    var isYou=s.id===sub.id;
+    var rc=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n';
+    return '<div class="lb-row'+(isYou?' you':'')+'">'+
+      '<div class="lb-rank '+rc+'">'+(i+1)+'</div>'+
+      '<span class="lb-name">'+s.member_name+(isYou?'<span class="you-tag">YOU</span>':'')+'</span>'+
+      '<span class="lb-score">'+s.net_score+' / '+s.total_marks+'</span>'+
+      '<span style="font-size:12px;color:var(--text3);min-width:45px;text-align:right">'+s.percentage+'%</span>'+
+      '</div>';
+  }).join('');
+
+  // Solutions
+  document.getElementById('solList').innerHTML=qs.map(function(q,i){
+    var userAns=(sub.answers||{})[i];
+    var isSkipped=userAns===undefined, isCorrect=userAns===q.correct_option;
+    var status=isSkipped?'skipped':isCorrect?'correct':'wrong';
+    var label=isSkipped?'Skipped':isCorrect?'Correct ✓':'Wrong ✗';
+    var opts=[q.option_a,q.option_b,q.option_c,q.option_d];
+    var optsHtml=opts.map(function(o,j){
+      var cls='';
+      if(j===q.correct_option)cls='ca';
+      else if(j===userAns&&j!==q.correct_option)cls='wa';
+      return '<div class="sol-opt '+cls+'"><span style="font-weight:600;min-width:18px">'+String.fromCharCode(65+j)+'.</span><span>'+o+'</span>'+
+        (j===q.correct_option?'<span style="margin-left:auto;font-size:11px;color:var(--green);font-weight:600">✓ Correct</span>':'')+
+        (j===userAns&&j!==q.correct_option?'<span style="margin-left:auto;font-size:11px;color:var(--red);font-weight:600">Your answer</span>':'')+
+        '</div>';
+    }).join('');
+    return '<div class="sol-item">'+
+      '<div class="sol-hd" onclick="var b=document.getElementById(\'solb'+i+'\');b.classList.toggle(\'open\')">'+
+      '<span class="sol-qn">Q'+(i+1)+'</span>'+
+      '<span class="sol-qt">'+q.question+'</span>'+
+      '<span class="badge badge-'+(isCorrect?'green':isSkipped?'gray':'red')+'">'+label+'</span>'+
+      '</div>'+
+      '<div class="sol-bd" id="solb'+i+'">'+optsHtml+
+      (q.explanation?'<div class="sol-exp"><strong>Explanation:</strong> '+q.explanation+'</div>':'')+
+      '</div></div>';
+  }).join('');
+}
+
+// ════════ ADMIN ════════════════════════════════════════════
+function showAdmin() { showScreen('adminScreen'); loadAdminMembers(); loadAdminTests(); populateSetupSql(); }
+function switchTab(tab, btn) {
+  ['members','upload','tests','results','config'].forEach(function(t){ document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab); });
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('on');}); btn.classList.add('on');
+  if(tab==='results')loadAdminResults();
+}
+
+async function loadAdminMembers() {
+  if(!sb){document.getElementById('membersList').innerHTML='<p style="color:var(--red);font-size:13px">Database not connected. Configure in Config tab.</p>';return;}
+  var {data}=await sb.from('members').select('*').order('name');
+  var avatarColors=['#3b82f6','#8b5cf6','#ec4899','#10b981'];
+  document.getElementById('membersList').innerHTML=(data||[]).map(function(m,i){
+    return '<div class="member-card">'+
+      '<div class="mc-avatar" style="background:'+avatarColors[i%4]+'">'+m.name.charAt(0)+'</div>'+
+      '<div class="mc-info"><div class="mc-name">'+m.name+'</div><div class="mc-code">Code: '+m.code+'</div></div>'+
+      '<span class="badge badge-green">Active</span></div>';
+  }).join('')||'<p style="color:var(--text3);font-size:13px">No members yet.</p>';
+}
+
+async function saveMember() {
+  if(!sb){showToast('Connect database first','error');return;}
+  var name=document.getElementById('memName').value.trim();
+  var code=document.getElementById('memCode').value.trim();
+  if(!name||!code||code.length!==4){showToast('Enter name and 4-digit code','error');return;}
+  var {error}=await sb.from('members').upsert({name,code},{onConflict:'code'});
+  if(error){showToast('Error: '+error.message,'error');return;}
+  showToast('Member saved!','success');
+  document.getElementById('memName').value=''; document.getElementById('memCode').value='';
+  loadAdminMembers();
+}
+
+async function loadAdminTests() {
+  if(!sb)return;
+  var {data}=await sb.from('tests').select('*').order('created_at',{ascending:false});
+  var sel=document.getElementById('aqTest'); sel.innerHTML='';
+  (data||[]).forEach(function(t){var o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.appendChild(o);});
+  document.getElementById('adminTestsList').innerHTML=(data||[]).map(function(t){
+    return '<div class="q-item">'+
+      '<span class="qi-num" style="color:var(--blue)">'+t.type.charAt(0).toUpperCase()+'</span>'+
+      '<span class="qi-txt"><strong>'+t.name+'</strong><br><span style="font-size:11px;color:var(--text3)">'+t.question_count+' questions · '+t.duration_mins+' min · '+(t.is_active?'Active':'Inactive')+'</span></span>'+
+      '<button class="qi-del" onclick="toggleTest(\''+t.id+'\','+(!t.is_active)+')" title="Toggle active">'+(t.is_active?'⏸':'▶')+'</button>'+
+      '</div>';
+  }).join('')||'<p style="color:var(--text3);font-size:13px">No tests created yet.</p>';
+}
+
+async function toggleTest(id, active) {
+  await sb.from('tests').update({is_active:active}).eq('id',id);
+  loadAdminTests(); showToast(active?'Test activated':'Test deactivated','success');
+}
+
+async function addManualQ() {
+  if(!sb){showToast('Connect database first','error');return;}
+  var testId=document.getElementById('aqTest').value;
+  var q=document.getElementById('aqQ').value.trim();
+  var a=document.getElementById('aqA').value.trim(), b=document.getElementById('aqB').value.trim();
+  var c=document.getElementById('aqC').value.trim(), d=document.getElementById('aqD').value.trim();
+  var ans=parseInt(document.getElementById('aqAns').value);
+  var exp=document.getElementById('aqExp').value.trim();
+  var marks=parseInt(document.getElementById('aqMarks').value);
+  if(!testId||!q||!a||!b||!c||!d){showToast('Fill all fields','error');return;}
+  var {data:existing}=await sb.from('questions').select('order_num').eq('test_id',testId).order('order_num',{ascending:false}).limit(1);
+  var nextOrder=(existing&&existing[0]?existing[0].order_num:0)+1;
+  var {error}=await sb.from('questions').insert({test_id:testId,question:q,option_a:a,option_b:b,option_c:c,option_d:d,correct_option:ans,explanation:exp,marks:marks,order_num:nextOrder});
+  if(error){showToast('Error: '+error.message,'error');return;}
+  await sb.from('tests').update({question_count:nextOrder}).eq('id',testId);
+  showToast('Question added!','success');
+  ['aqQ','aqA','aqB','aqC','aqD','aqExp'].forEach(function(id){document.getElementById(id).value='';});
+  loadAdminTests();
+}
+
+async function loadAdminResults() {
+  if(!sb)return;
+  var {data}=await sb.from('submissions').select('*').order('submitted_at',{ascending:false});
+  var html='<div style="overflow-x:auto"><table class="prog-table" style="min-width:700px"><thead><tr><th>Name</th><th>Test ID</th><th>Score</th><th>Rank</th><th>%</th><th>GATE Est.</th><th>Released</th><th>Date</th></tr></thead><tbody>'+
+    (data||[]).map(function(s){
+      return '<tr><td style="font-weight:500">'+s.member_name+'</td><td style="font-size:11px;color:var(--text3)">'+s.test_id.slice(0,8)+'...</td>'+
+        '<td style="font-family:monospace;font-weight:600">'+s.net_score+'/'+s.total_marks+'</td>'+
+        '<td>'+(s.rank||'—')+'</td><td>'+s.percentage+'%</td>'+
+        '<td>'+(s.gate_score||'—')+'</td>'+
+        '<td><span class="badge '+(s.result_released?'badge-green':'badge-amber')+'">'+(s.result_released?'Yes':'Pending')+'</span></td>'+
+        '<td style="color:var(--text3);font-size:12px">'+new Date(s.submitted_at||Date.now()).toLocaleDateString()+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  document.getElementById('adminResultsTable').innerHTML=html;
+}
+
+// ════════ PDF → AI QUESTION GENERATION ════════════════════
+var selectedPdf = null;
+function onPdfSelect(input) {
+  if(input.files[0]){ selectedPdf=input.files[0]; document.getElementById('pdfDropTxt').textContent='📄 '+selectedPdf.name+' selected'; }
+}
+document.getElementById('pdfDrop').addEventListener('dragover',function(e){e.preventDefault();this.classList.add('over');});
+document.getElementById('pdfDrop').addEventListener('dragleave',function(){this.classList.remove('over');});
+document.getElementById('pdfDrop').addEventListener('drop',function(e){e.preventDefault();this.classList.remove('over');if(e.dataTransfer.files[0]){selectedPdf=e.dataTransfer.files[0];document.getElementById('pdfDropTxt').textContent='📄 '+selectedPdf.name+' selected';}});
+
+function setGenStep(step, state, msg) {
+  var el=document.getElementById('gs'+step), tel=document.getElementById('gs'+step+'t');
+  el.className='gs-icon gs-'+state;
+  if(msg)tel.textContent=msg;
+}
+
+function safeParseQuestions(raw) {
+  if(!raw || typeof raw !== 'string') return [];
+  raw = raw.trim();
+  if(!raw) return [];
+
+  // 1. direct JSON parse
+  try {
+    var direct = JSON.parse(raw);
+    if(Array.isArray(direct)) return direct;
+    if(direct && typeof direct === 'object') return [direct];
+  } catch(e) {}
+
+  // 2. unwrap first/last array bracket section
+  var start = raw.indexOf('[');
+  var end = raw.lastIndexOf(']');
+  if(start !== -1 && end !== -1 && end > start) {
+    var candidate = raw.slice(start, end + 1);
+    candidate = candidate.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
+      .replace(/[\x00-\x1F\x7F-\x9F]/g, ' ')
+      .replace(/,\s*}/g, '}')
+      .replace(/,\s*]/g, ']');
+    try { var parsed = JSON.parse(candidate); if(Array.isArray(parsed)) return parsed; } catch(e) {}
+    // try trim and repair truncated tail
+    var lastBrace = candidate.lastIndexOf('}');
+    if(lastBrace !== -1) {
+      var repaired = candidate.slice(0, lastBrace + 1) + ']';
+      try { var parsed2 = JSON.parse(repaired); if(Array.isArray(parsed2)) return parsed2; } catch(e) {}
+    }
+  }
+
+  // 3. object-like fallback from Question field only
+  var obj = raw;
+  if(!obj.startsWith('{')) obj = '{' + obj;
+  if(!obj.endsWith('}')) obj = obj + '}';
+  try { var parsed = JSON.parse(obj); if(parsed && typeof parsed === 'object') return [parsed]; } catch(e) {}
+
+  throw new Error('Could not parse JSON questions from model output: ' + raw.slice(0,320));
+}
+
+async function fetchBatchFromClaude(prompt, base64, apiKey) {
+  var response = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514', max_tokens:8000,
+      messages:[{role:'user',content:[
+        {type:'document',source:{type:'base64',media_type:'application/pdf',data:base64}},
+        {type:'text',text:prompt}
+      ]}]
+    })
+  });
+
+  if(!response.ok){
+    var err;
+    try { err=await response.json(); } catch(e){ err={error:{message:response.statusText}}; }
+    throw new Error(err.error?.message||'API error');
+  }
+
+  var result = await response.json();
+  var raw = (result.content && result.content[0] && result.content[0].text) ? result.content[0].text.trim() : '';
+  return safeParseQuestions(raw);
+}
+
+async function generateFromPdf() {
+  if(!sb){showToast('Connect database first','error');return;}
+  if(!selectedPdf){showToast('Please select a PDF file','error');return;}
+  var testName=document.getElementById('upTestName').value.trim();
+  var apiKey=document.getElementById('upApiKey').value.trim();
+  var qCount=parseInt(document.getElementById('upQCount').value)||25;
+  var testType=document.getElementById('upTestType').value;
+  if(!testName){showToast('Enter a test name','error');return;}
+  if(!apiKey){showToast('Enter your Anthropic API key','error');return;}
+
+  var prog=document.getElementById('genProgress'); prog.style.display='block';
+  document.getElementById('btnGenerate').disabled=true;
+  document.getElementById('genStatus').textContent='';
+
+  setGenStep(1,'active','Reading PDF content...');
+  var pdfText='';
+  try {
+    var base64=await fileToBase64(selectedPdf);
+    setGenStep(1,'done','PDF read ✓'); setGenStep(2,'active','Sending to Claude AI...');
+
+    var totalMarks=testType==='monthly'?100:50;
+    var marks1q=Math.round(qCount*0.6), marks2q=qCount-marks1q;
+    var prompt='You are a GATE exam question setter for Biotechnology. Based on the PDF content, generate exactly '+qCount+' GATE-style MCQs.\n\nFormat: Generate ONLY a JSON array, no other text.\n[\n  {\n    "question": "...",\n    "option_a": "...",\n    "option_b": "...",\n    "option_c": "...",\n    "option_d": "...",\n    "correct_option": 0,\n    "explanation": "...",\n    "marks": 1\n  }\n]\n\nRules:\n- '+marks1q+' questions worth 1 mark each\n- '+marks2q+' questions worth 2 marks each\n- 2-mark questions should require more reasoning/calculation\n- Correct option: 0=A, 1=B, 2=C, 3=D\n- Spread correct answers evenly across A/B/C/D\n- GATE style: precise, no ambiguity, single best answer\n- Include a clear explanation for each answer\n- Cover all major topics in the PDF\n- Do NOT number the questions, just the JSON array\n\nReturn ONLY the JSON array starting with [ and ending with ]';
+
+    if (qCount > 100) { showToast('Max 100 questions allowed. Reducing to 100.','warning'); qCount = 100; }
+    var questions = [];
+    var chunkSize = 20;
+    var chunks = Math.ceil(qCount / chunkSize);
+
+    for (var chunkIndex = 0; chunkIndex < chunks; chunkIndex++) {
+      var needed = Math.min(chunkSize, qCount - questions.length);
+      if (needed <= 0) break;
+
+      setGenStep(2,'active','Generating chunk '+(chunkIndex+1)+' of '+chunks+'...');
+
+      var chunkPrompt = prompt.replace('generate exactly '+qCount,'generate exactly '+needed);
+      chunkPrompt += '\n\nReturn only JSON array of questions. No extra text.';
+      if (questions.length) {
+        var summary = questions.slice(-10).map(function(q,i){return (questions.length-10+i+1)+'. '+(q.question||'').slice(0,80);}).join('\n');
+        chunkPrompt += '\n\nAvoid duplicates; existing examples:\n' + summary;
+      }
+
+      var batch = [];
+      var batchError = null;
+      for (var attempt = 1; attempt <= 3; attempt++) {
+        try {
+          batch = await fetchBatchFromClaude(chunkPrompt, base64, apiKey);
+          if (Array.isArray(batch) && batch.length > 0) break;
+        } catch (err) {
+          batchError = err;
+          console.warn('Chunk '+(chunkIndex+1)+' attempt '+attempt+' failed:', err.message);
+          if (attempt === 3) break;
+        }
+      }
+
+      if (!Array.isArray(batch) || batch.length === 0) {
+        if (batchError) throw new Error('Failed chunk '+(chunkIndex+1)+': '+batchError.message);
+        continue;
+      }
+
+      batch.forEach(function(q){
+        if (q && q.question && q.option_a && q.option_b && q.option_c && q.option_d) {
+          questions.push(q);
+        }
+      });
+
+      questions = questions.filter(function(q, idx, self){
+        var key = (q.question||'')+'|'+(q.option_a||'')+'|'+(q.option_b||'')+'|'+(q.option_c||'')+'|'+(q.option_d||'');
+        return self.findIndex(function(x){
+          return ((x.question||'')+'|'+(x.option_a||'')+'|'+(x.option_b||'')+'|'+(x.option_c||'')+'|'+(x.option_d||''))===key;
+        })===idx;
+      });
+
+      setGenStep(2,'active','Generated '+questions.length+'/'+qCount+' questions...');
+      document.getElementById('genStatus').textContent='Generating: '+questions.length+'/'+qCount;
+    }
+
+    if(!Array.isArray(questions)||!questions.length)throw new Error('No questions generated');
+    if(questions.length > qCount) questions = questions.slice(0, qCount);
+
+    setGenStep(3,'done',questions.length+' questions generated ✓'); setGenStep(4,'active','Saving to database...');
+
+    var durMins=testType==='monthly'?180:90;
+    var {data:test,error:te}=await sb.from('tests').insert({name:testName,type:testType,duration_mins:durMins,total_marks:totalMarks,question_count:questions.length,is_active:true}).select().single();
+    if(te)throw te;
+    var qRows=questions.map(function(q,i){return {test_id:test.id,question:q.question,option_a:q.option_a,option_b:q.option_b,option_c:q.option_c,option_d:q.option_d,correct_option:q.correct_option,explanation:q.explanation,marks:q.marks||1,order_num:i+1};});
+    var {error:qe}=await sb.from('questions').insert(qRows);
+    if(qe)throw qe;
+    setGenStep(4,'done','Saved to database ✓');
+    document.getElementById('genStatus').textContent='✅ Test "'+testName+'" created with '+questions.length+' questions!';
+    document.getElementById('genStatus').style.color='var(--green)';
+    showToast('Test created successfully!','success');
+    loadAdminTests();
+  } catch(e) {
+    var failedStep=[1,2,3,4].find(function(s){return document.getElementById('gs'+s).classList.contains('gs-active');})||4;
+    setGenStep(failedStep,'err','Error: '+e.message);
+    document.getElementById('genStatus').textContent='❌ '+e.message;
+    document.getElementById('genStatus').style.color='var(--red)';
+    showToast('Error: '+e.message,'error');
+  }
+  document.getElementById('btnGenerate').disabled=false;
+}
+
+function fileToBase64(file){
+  return new Promise(function(resolve,reject){
+    var r=new FileReader(); r.onload=function(){resolve(r.result.split(',')[1]);}; r.onerror=reject; r.readAsDataURL(file);
+  });
+}
+
+// ════════ CONFIG ═══════════════════════════════════════════
+function saveConfig(){
+  var url=document.getElementById('cfgUrl').value.trim();
+  var key=document.getElementById('cfgKey').value.trim();
+  if(!url||!key){showToast('Enter both URL and key','error');return;}
+  localStorage.setItem('sb_url',url); localStorage.setItem('sb_key',key);
+  SUPABASE_URL=url; SUPABASE_KEY=key;
+  var ok=initSupabase();
+  var el=document.getElementById('cfgStatus');
+  if(ok){el.textContent='✅ Connected successfully!'; el.style.color='var(--green)'; showToast('Supabase connected!','success');}
+  else{el.textContent='❌ Connection failed. Check your URL and key.'; el.style.color='var(--red)';}
+}
+
+function populateSetupSql(){
+  document.getElementById('setupSql').textContent=`-- Run this in Supabase SQL Editor
+-- (Dashboard → SQL Editor → New query)
+
+CREATE TABLE IF NOT EXISTS members (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  name TEXT NOT NULL,
+  code TEXT UNIQUE NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS tests (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  name TEXT NOT NULL,
+  type TEXT NOT NULL DEFAULT 'weekly',
+  duration_mins INTEGER NOT NULL DEFAULT 90,
+  total_marks INTEGER NOT NULL DEFAULT 50,
+  question_count INTEGER NOT NULL DEFAULT 0,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS questions (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  test_id UUID REFERENCES tests(id) ON DELETE CASCADE,
+  question TEXT NOT NULL,
+  option_a TEXT NOT NULL,
+  option_b TEXT NOT NULL,
+  option_c TEXT NOT NULL,
+  option_d TEXT NOT NULL,
+  correct_option INTEGER NOT NULL,
+  explanation TEXT,
+  marks INTEGER DEFAULT 1,
+  order_num INTEGER DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS submissions (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  test_id UUID REFERENCES tests(id),
+  member_id UUID REFERENCES members(id),
+  member_name TEXT,
+  answers JSONB,
+  correct INTEGER DEFAULT 0,
+  wrong INTEGER DEFAULT 0,
+  skipped INTEGER DEFAULT 0,
+  net_score NUMERIC DEFAULT 0,
+  percentage NUMERIC DEFAULT 0,
+  gate_score NUMERIC DEFAULT 0,
+  total_marks INTEGER DEFAULT 50,
+  rank INTEGER,
+  result_released BOOLEAN DEFAULT FALSE,
+  submitted_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Enable Row Level Security (open policy for this app)
+ALTER TABLE members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE questions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE submissions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow all" ON members FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow all" ON tests FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow all" ON questions FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow all" ON submissions FOR ALL USING (true) WITH CHECK (true);
+`;
+}
+
+function copySql(){
+  navigator.clipboard.writeText(document.getElementById('setupSql').textContent)
+    .then(function(){showToast('SQL copied to clipboard!','success');});
+}
+
+// Pre-fill config if saved
+window.addEventListener('load',function(){
+  var url=localStorage.getItem('sb_url')||''; var key=localStorage.getItem('sb_key')||'';
+  if(url&&document.getElementById('cfgUrl')){document.getElementById('cfgUrl').value=url;}
+  if(key&&document.getElementById('cfgKey')){document.getElementById('cfgKey').value=key;}
+  document.querySelectorAll('.code-input')[0].focus();
+});
+</script>
+</body>
+</html>
